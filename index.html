@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Desserts</title>
+    <title>La Carte</title>
     <style>
         :root {
             --bg-page: #f5f0e8;
             --card-beige: #fcf8f2;
             --card-border: #e5d8c5;
             --text-main: #2b221c;
+            --text-muted: #69594d;
             --accent: #8c583a;
             --accent-hover: #71442b;
         }
@@ -21,8 +22,13 @@
         body {
             margin: 0;
             padding: 12px;
+            min-height: 100vh;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg-page);
+            background-image: url("menu/bg.png");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
             color: var(--text-main);
         }
 
@@ -31,11 +37,60 @@
             margin: 0 auto;
         }
 
-        h1 {
-            font-size: 1.3rem;
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             margin: 4px 0 12px;
-            text-align: center;
+        }
+
+        .top-bar.is-root {
+            justify-content: center;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            background-color: var(--card-beige);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .back-link.primary {
+            background-color: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .back-link:hover,
+        .back-link:active {
+            border-color: var(--accent);
+        }
+
+        .back-link.primary:hover,
+        .back-link.primary:active {
+            background-color: var(--accent-hover);
+        }
+
+        h1 {
+            font-size: 1.35rem;
+            margin: 0;
             font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+            text-align: right;
+        }
+
+        .top-bar.is-root h1 {
+            text-align: center;
         }
 
         .menu-list {
@@ -44,7 +99,7 @@
             gap: 8px;
         }
 
-        .dessert-link {
+        .item-link {
             position: relative;
             overflow: hidden;
             display: flex;
@@ -60,11 +115,11 @@
             border: 1px solid var(--card-border);
             border-radius: 10px;
             padding: 8px 12px;
-            transition: border-color 0.15s ease, transform 0.15s ease;
+            box-shadow: 0 2px 6px rgba(43, 34, 28, 0.05);
+            transition: border-color 0.15s ease;
         }
 
-        /* Voile beige semi-transparent pour garder le texte lisible sur la photo */
-        .dessert-link::before {
+        .item-link::before {
             content: "";
             position: absolute;
             inset: 0;
@@ -75,11 +130,10 @@
                 rgba(252, 248, 242, 0.55) 100%
             );
             z-index: 0;
-            transition: background 0.15s ease;
         }
 
-        .dessert-link:hover::before,
-        .dessert-link:active::before {
+        .item-link:hover::before,
+        .item-link:active::before {
             background: linear-gradient(
                 90deg,
                 rgba(252, 248, 242, 0.84) 0%,
@@ -88,25 +142,47 @@
             );
         }
 
-        .dessert-link:hover,
-        .dessert-link:active {
+        .item-link:hover,
+        .item-link:active {
             border-color: var(--accent);
         }
 
-        .dessert-name,
-        .photo-badge {
+        .item-name,
+        .item-actions {
             position: relative;
             z-index: 1;
         }
 
-        .dessert-name {
+        .item-name {
             font-size: 0.95rem;
             font-weight: 700;
             line-height: 1.25;
             text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
         }
 
-        .photo-badge {
+        .item-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .price-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+            background-color: var(--card-beige);
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            padding: 4px 10px;
+            line-height: 1.2;
+            box-shadow: 0 1px 4px rgba(43, 34, 28, 0.08);
+        }
+
+        .badge {
             flex-shrink: 0;
             width: 34px;
             height: 34px;
@@ -117,50 +193,327 @@
             color: #ffffff;
             border-radius: 8px;
             box-shadow: 0 2px 6px rgba(43, 34, 28, 0.18);
+            font-size: 0.95rem;
+            font-weight: 700;
         }
 
-        .photo-badge svg {
-            width: 17px;
-            height: 17px;
-            fill: currentColor;
+        .detail-card {
+            background-color: var(--card-beige);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 3px 10px rgba(43, 34, 28, 0.06);
+        }
+
+        .detail-card img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 9px;
+            display: block;
+            background-color: #ebe2d3;
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 12px 0 6px;
+        }
+
+        .detail-title {
+            font-size: 1.25rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .detail-description {
+            font-size: 0.94rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        .empty-msg {
+            background-color: var(--card-beige);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 14px;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            text-align: center;
         }
     </style>
 </head>
 <body>
     <main class="menu-container">
-        <h1>Desserts</h1>
-        <nav class="menu-list" id="menu-list" aria-label="Liste des desserts"></nav>
+        <div id="top-bar" class="top-bar is-root">
+            <a id="back-link" class="back-link" href="index.html" style="display: none;">← Carte</a>
+            <h1 id="page-heading">La Carte</h1>
+        </div>
+
+        <section id="content-area" aria-live="polite"></section>
     </main>
 
-    <script src="menu/desert/desserts.js"></script>
+    <script src="menu/pizza/pizza.js"></script>
+    <script src="menu/pizza/sauce-tomate/sauce-tomate.js"></script>
+    <script src="menu/pizza/sauce-blanche/sauce-blanche.js"></script>
+    <script src="menu/burger/burger.js"></script>
+    <script src="menu/sandwich/sandwich.js"></script>
+    <script src="menu/fajita/fajita.js"></script>
+    <script src="menu/tacos/tacos.js"></script>
+    <script src="menu/souffle/souffle.js"></script>
+    <script src="menu/frite/frite.js"></script>
+    <script src="menu/desert/desert.js"></script>
+    <script src="menu/desert/cheesecake/cheesecake.js"></script>
+    <script src="menu/desert/crepe/crepe.js"></script>
+    <script src="menu/desert/gaufre/gaufre.js"></script>
+    <script src="menu/desert/pancake/pancake.js"></script>
+    <script src="menu/drink/drink.js"></script>
+    <script src="menu/drink/cocktail/cocktail.js"></script>
+    <script src="menu/drink/mojito/mojito.js"></script>
+    <script src="menu/drink/milkshake/milkshake.js"></script>
+    <script src="menu/drink/juice/juice.js"></script>
+    <script src="menu/drink/coffee/coffee.js"></script>
+    <script src="menu/drink/frappuccino/frappuccino.js"></script>
+    <script src="menu/menu.js"></script>
     <script>
-        const menuListEl = document.getElementById("menu-list");
-        const cameraIconSvg = `
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 4L7.17 6H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-3.17L15 4H9zm3 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
-            </svg>
-        `;
+        const params = new URLSearchParams(window.location.search);
+        const rawPath = (params.get("path") || "").replace(/^\/+|\/+$/g, "");
+        const itemId = params.get("id");
+        const segments = rawPath ? rawPath.split("/").filter(Boolean) : [];
 
-        DESSERTS.forEach(item => {
+        const topBarEl = document.getElementById("top-bar");
+        const backLinkEl = document.getElementById("back-link");
+        const headingEl = document.getElementById("page-heading");
+        const contentAreaEl = document.getElementById("content-area");
+
+        function formatPrice(price) {
+            if (price === undefined || price === null || price === "") return "";
+            if (typeof price === "number") {
+                return `${price.toFixed(2).replace(".", ",")} €`;
+            }
+            return String(price);
+        }
+
+        function resolveList(listOrFn) {
+            if (typeof listOrFn === "function") {
+                return resolveList(listOrFn());
+            }
+            return Array.isArray(listOrFn) ? listOrFn : [];
+        }
+
+        function getSublistFromEntry(entry, seg) {
+            if (entry.getItems !== undefined) {
+                return resolveList(entry.getItems);
+            }
+            if (entry.items !== undefined) {
+                return resolveList(entry.items);
+            }
+            if (entry.submenuItems !== undefined) {
+                return resolveList(entry.submenuItems);
+            }
+            const globalVarName = `${seg.toUpperCase().replace(/-/g, "_")}_ITEMS`;
+            return typeof window[globalVarName] !== "undefined" ? window[globalVarName] : [];
+        }
+
+        function getEntryAtPath(pathStr) {
+            const rootList = typeof MENU_ITEMS !== "undefined" ? MENU_ITEMS : [];
+            if (!pathStr) return null;
+
+            const parts = pathStr.split("/").filter(Boolean);
+            let currentList = rootList;
+            let currentEntry = null;
+
+            for (const seg of parts) {
+                currentEntry = currentList.find(entry => entry.id === seg) || null;
+                if (!currentEntry) return null;
+                currentList = getSublistFromEntry(currentEntry, seg);
+            }
+
+            return currentEntry;
+        }
+
+        function getItemsAtPath(pathStr) {
+            const rootList = typeof MENU_ITEMS !== "undefined" ? MENU_ITEMS : [];
+            if (!pathStr) return rootList;
+
+            const parts = pathStr.split("/").filter(Boolean);
+            let currentList = rootList;
+
+            for (const seg of parts) {
+                const found = currentList.find(entry => entry.id === seg);
+                if (!found) return [];
+                currentList = getSublistFromEntry(found, seg);
+            }
+
+            return currentList;
+        }
+
+        function itemHasSubmenu(item, currentPath) {
+            const nextPath = currentPath ? `${currentPath}/${item.id}` : item.id;
+            return Boolean(
+                item.hasSubmenu ||
+                item.getItems !== undefined ||
+                item.items !== undefined ||
+                item.submenuItems !== undefined ||
+                getItemsAtPath(nextPath).length > 0
+            );
+        }
+
+        function resolveTitle(pathStr) {
+            if (!pathStr) return "La Carte";
+            const entry = getEntryAtPath(pathStr);
+            if (entry && entry.name) return entry.name;
+            return segments[segments.length - 1] || "La Carte";
+        }
+
+        function appendCard(nav, item, href, bgImage) {
+            const formattedPrice = formatPrice(item.price);
+
             const link = document.createElement("a");
-            link.className = "dessert-link";
-            link.href = `detail.html?id=${encodeURIComponent(item.id)}`;
-            link.style.backgroundImage = `url("${item.image}")`;
-            link.setAttribute("aria-label", `${item.name} - Voir photo et description`);
+            link.className = "item-link";
+            link.href = href;
+            if (bgImage) {
+                link.style.backgroundImage = `url("${bgImage}")`;
+            }
+            link.setAttribute("aria-label", item.name);
 
             const nameSpan = document.createElement("span");
-            nameSpan.className = "dessert-name";
+            nameSpan.className = "item-name";
             nameSpan.textContent = item.name;
 
+            const actions = document.createElement("span");
+            actions.className = "item-actions";
+
+            if (formattedPrice) {
+                const pricePill = document.createElement("span");
+                pricePill.className = "price-pill";
+                pricePill.textContent = formattedPrice;
+                actions.appendChild(pricePill);
+            }
+
             const badge = document.createElement("span");
-            badge.className = "photo-badge";
+            badge.className = "badge";
             badge.setAttribute("aria-hidden", "true");
-            badge.innerHTML = cameraIconSvg;
+            badge.textContent = "›";
+            actions.appendChild(badge);
 
             link.appendChild(nameSpan);
-            link.appendChild(badge);
-            menuListEl.appendChild(link);
-        });
+            link.appendChild(actions);
+            nav.appendChild(link);
+        }
+
+        if (!rawPath) {
+            topBarEl.classList.add("is-root");
+            backLinkEl.style.display = "none";
+            headingEl.textContent = "La Carte";
+            document.title = "La Carte";
+
+            const entries = typeof MENU_ITEMS !== "undefined" ? MENU_ITEMS : [];
+            const nav = document.createElement("nav");
+            nav.className = "menu-list";
+            nav.setAttribute("aria-label", "Catégories du menu");
+
+            entries.forEach(cat => {
+                const catBgImage = cat.image || `menu/${cat.id}/${cat.id}.png`;
+                appendCard(
+                    nav,
+                    cat,
+                    `index.html?path=${encodeURIComponent(cat.id)}`,
+                    catBgImage
+                );
+            });
+
+            contentAreaEl.appendChild(nav);
+        } else {
+            const currentItems = getItemsAtPath(rawPath);
+            const currentTitle = resolveTitle(rawPath);
+            topBarEl.classList.remove("is-root");
+            backLinkEl.style.display = "inline-flex";
+
+            if (itemId) {
+                const item = currentItems.find(entry => entry.id === itemId);
+                backLinkEl.href = `index.html?path=${encodeURIComponent(rawPath)}`;
+                backLinkEl.textContent = `← ${currentTitle}`;
+                backLinkEl.classList.add("primary");
+                headingEl.textContent = currentTitle;
+                document.title = item ? `${item.name} - ${currentTitle}` : `${currentTitle} - La Carte`;
+
+                const card = document.createElement("article");
+                card.className = "detail-card";
+
+                const detailImgSrc = (item && item.image) || (item ? `menu/${rawPath}/${item.id}.png` : "");
+                if (detailImgSrc) {
+                    const img = document.createElement("img");
+                    img.src = detailImgSrc;
+                    img.alt = item ? item.name : "Image";
+                    card.appendChild(img);
+                }
+
+                const headerRow = document.createElement("div");
+                headerRow.className = "detail-header";
+
+                const title = document.createElement("h2");
+                title.className = "detail-title";
+                title.textContent = item ? item.name : "Élément introuvable";
+                headerRow.appendChild(title);
+
+                const formattedPrice = item ? formatPrice(item.price) : "";
+                if (formattedPrice) {
+                    const pricePill = document.createElement("span");
+                    pricePill.className = "price-pill";
+                    pricePill.textContent = formattedPrice;
+                    headerRow.appendChild(pricePill);
+                }
+
+                const desc = document.createElement("p");
+                desc.className = "detail-description";
+                desc.textContent = item ? item.description : "Cet élément n'existe pas ou le lien est incomplet.";
+
+                card.appendChild(headerRow);
+                card.appendChild(desc);
+                contentAreaEl.appendChild(card);
+            } else {
+                if (segments.length > 1) {
+                    const parentPath = segments.slice(0, -1).join("/");
+                    backLinkEl.href = `index.html?path=${encodeURIComponent(parentPath)}`;
+                    backLinkEl.textContent = "← Retour";
+                } else {
+                    backLinkEl.href = "index.html";
+                    backLinkEl.textContent = "← Carte";
+                }
+                backLinkEl.classList.remove("primary");
+                headingEl.textContent = currentTitle;
+                document.title = `${currentTitle} - La Carte`;
+
+                const nav = document.createElement("nav");
+                nav.className = "menu-list";
+                nav.setAttribute("aria-label", currentTitle);
+
+                if (!currentItems.length) {
+                    const empty = document.createElement("p");
+                    empty.className = "empty-msg";
+                    empty.textContent = "Aucun élément disponible à ce niveau.";
+                    nav.appendChild(empty);
+                } else {
+                    currentItems.forEach(item => {
+                        const nextPath = `${rawPath}/${item.id}`;
+                        const hasSubmenu = itemHasSubmenu(item, rawPath);
+                        const targetDir = hasSubmenu ? nextPath : rawPath;
+                        const bgImage = item.image || `menu/${targetDir}/${item.id}.png`;
+                        const href = hasSubmenu
+                            ? `index.html?path=${encodeURIComponent(nextPath)}`
+                            : `index.html?path=${encodeURIComponent(rawPath)}&id=${encodeURIComponent(item.id)}`;
+
+                        appendCard(nav, item, href, bgImage);
+                    });
+                }
+
+                contentAreaEl.appendChild(nav);
+            }
+        }
     </script>
 </body>
 </html>
