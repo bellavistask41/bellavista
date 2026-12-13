@@ -4,7 +4,7 @@ const PANCAKE_ITEMS = [
         name: "Nutella",
         image: "menu/desert/pancake/nutella.png",
         description: "Nutella.",
-        price: "35Z0 DA"
+        price: "350 DA"
     },
     {
         id: "fraise",
