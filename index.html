@@ -1,27 +1,166 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Menu</title>
+    <title>Desserts</title>
     <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #525659; /* Standard PDF viewer background */
+        :root {
+            --bg-page: #f5f0e8;
+            --card-beige: #fcf8f2;
+            --card-border: #e5d8c5;
+            --text-main: #2b221c;
+            --accent: #8c583a;
+            --accent-hover: #71442b;
         }
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 12px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+        }
+
+        .menu-container {
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.3rem;
+            margin: 4px 0 12px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .dessert-link {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            min-height: 54px;
+            text-decoration: none;
+            color: var(--text-main);
+            background-color: var(--card-beige);
+            background-size: cover;
+            background-position: center;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        /* Voile beige semi-transparent pour garder le texte lisible sur la photo */
+        .dessert-link::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(252, 248, 242, 0.90) 0%,
+                rgba(252, 248, 242, 0.72) 60%,
+                rgba(252, 248, 242, 0.55) 100%
+            );
+            z-index: 0;
+            transition: background 0.15s ease;
+        }
+
+        .dessert-link:hover::before,
+        .dessert-link:active::before {
+            background: linear-gradient(
+                90deg,
+                rgba(252, 248, 242, 0.84) 0%,
+                rgba(252, 248, 242, 0.62) 60%,
+                rgba(252, 248, 242, 0.42) 100%
+            );
+        }
+
+        .dessert-link:hover,
+        .dessert-link:active {
+            border-color: var(--accent);
+        }
+
+        .dessert-name,
+        .photo-badge {
+            position: relative;
+            z-index: 1;
+        }
+
+        .dessert-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.25;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+        }
+
+        .photo-badge {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--accent);
+            color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(43, 34, 28, 0.18);
+        }
+
+        .photo-badge svg {
+            width: 17px;
+            height: 17px;
+            fill: currentColor;
         }
     </style>
 </head>
 <body>
-    <iframe src="menu/menu.pdf" title="Menu"></iframe>
+    <main class="menu-container">
+        <h1>Desserts</h1>
+        <nav class="menu-list" id="menu-list" aria-label="Liste des desserts"></nav>
+    </main>
+
+    <script src="menu/desert/desserts.js"></script>
+    <script>
+        const menuListEl = document.getElementById("menu-list");
+        const cameraIconSvg = `
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 4L7.17 6H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-3.17L15 4H9zm3 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+            </svg>
+        `;
+
+        DESSERTS.forEach(item => {
+            const link = document.createElement("a");
+            link.className = "dessert-link";
+            link.href = `detail.html?id=${encodeURIComponent(item.id)}`;
+            link.style.backgroundImage = `url("${item.image}")`;
+            link.setAttribute("aria-label", `${item.name} - Voir photo et description`);
+
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "dessert-name";
+            nameSpan.textContent = item.name;
+
+            const badge = document.createElement("span");
+            badge.className = "photo-badge";
+            badge.setAttribute("aria-hidden", "true");
+            badge.innerHTML = cameraIconSvg;
+
+            link.appendChild(nameSpan);
+            link.appendChild(badge);
+            menuListEl.appendChild(link);
+        });
+    </script>
 </body>
 </html>
